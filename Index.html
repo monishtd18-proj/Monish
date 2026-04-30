@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Liberate">
+<meta name="theme-color" content="#0a0118">
+<title>Liberate · 21 Day Reset</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;}
+html,body{height:100%;background:#0a0118;color:#f8fafc;font-family:-apple-system,'SF Pro Display',system-ui,sans-serif;overscroll-behavior:none;-webkit-font-smoothing:antialiased;}
+::-webkit-scrollbar{display:none;}
+input,textarea,select{-webkit-appearance:none;appearance:none;color:#f8fafc;font-family:inherit;}
+input[type=number]{-moz-appearance:textfield;}
+button{font-family:inherit;}
+.app{max-width:430px;margin:0 auto;position:relative;min-height:100vh;}
+.topbar{background:linear-gradient(180deg,#1a0728,#0a0118);padding:14px 16px 12px;position:sticky;top:0;z-index:50;border-bottom:1px solid #1f0a2e;}
+.top-row{display:flex;justify-content:space-between;align-items:center;}
+.streak-badge{display:flex;align-items:center;gap:5px;background:linear-gradient(135deg,#f97316,#ea580c);padding:4px 10px;border-radius:20px;font-weight:800;font-size:13px;color:#fff;box-shadow:0 4px 12px rgba(249,115,22,0.4);}
+.countdown{text-align:right;}
+.countdown-num{font-size:18px;font-weight:900;color:#a78bfa;}
+.countdown-label{font-size:8px;color:#475569;letter-spacing:1.5px;text-transform:uppercase;}
+.xp-bar{height:6px;background:#1f0a2e;border-radius:3px;margin-top:10px;overflow:hidden;position:relative;}
+.xp-fill{height:100%;background:linear-gradient(90deg,#a78bfa,#22d3ee);border-radius:3px;transition:width 0.7s cubic-bezier(0.34,1.56,0.64,1);}
+.xp-text{display:flex;justify-content:space-between;font-size:9px;color:#64748b;margin-top:4px;letter-spacing:0.5px;}
+.page{display:none;padding:14px 12px 90px;min-height:calc(100vh - 70px);}
+.page.active{display:block;animation:fadein 0.25s ease-out;}
+@keyframes fadein{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+.card{background:linear-gradient(160deg,#150823,#0d0419);border:1px solid #261240;border-radius:18px;padding:14px;margin-bottom:10px;}
+.card-glow{box-shadow:0 0 24px rgba(167,139,250,0.15);}
+.ctitle{font-size:9px;font-weight:800;color:#64748b;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:8px;}
+.btn{background:linear-gradient(135deg,#a78bfa,#7c3aed);border:none;border-radius:12px;padding:11px 18px;color:#fff;font-weight:800;font-size:13px;cursor:pointer;white-space:nowrap;box-shadow:0 4px 14px rgba(167,139,250,0.3);}
+.btn:active{transform:scale(0.96);}
+.btn-orange{background:linear-gradient(135deg,#f97316,#ea580c);box-shadow:0 4px 14px rgba(249,115,22,0.4);}
+.btn-red{background:linear-gradient(135deg,#ef4444,#dc2626);box-shadow:0 4px 14px rgba(239,68,68,0.3);}
+.btn-green{background:linear-gradient(135deg,#22d3ee,#0891b2);box-shadow:0 4px 14px rgba(34,211,238,0.3);}
+.inp{background:#0a0118;border:1px solid #261240;border-radius:12px;padding:11px 13px;color:#f8fafc;font-size:14px;outline:none;width:100%;}
+.row{display:flex;gap:8px;align-items:center;}
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:rgba(10,1,24,0.92);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid #1f0a2e;display:flex;z-index:100;padding-bottom:env(safe-area-inset-bottom,0);}
+.nav-btn{flex:1;border:none;background:transparent;padding:9px 0 8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;color:#475569;}
+.nav-btn.active{color:#a78bfa;}
+.nav-icon{font-size:21px;line-height:1;}
+.nav-label{font-size:9px;font-weight:700;letter-spacing:0.3px;}
+.nav-dot{width:5px;height:5px;background:#a78bfa;border-radius:50%;display:none;box-shadow:0 0 8px #a78bfa;}
+.nav-btn.active .nav-dot{display:block;}
+.tobacco-hero{background:radial-gradient(ellipse at top,#3a0f1f,#0d0419);border:1px solid #4a1717;border-radius:24px;padding:22px 18px;text-align:center;}
+.day-counter{font-size:11px;color:#94a3b8;letter-spacing:3px;text-transform:uppercase;font-weight:700;}
+.day-num{font-size:64px;font-weight:900;background:linear-gradient(135deg,#fbbf24,#f97316,#ef4444);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;line-height:1;margin:6px 0;letter-spacing:-2px;}
+.day-of-21{font-size:13px;color:#fbbf24;font-weight:700;margin-bottom:14px;}
+.tally-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;}
+.tally-stat{background:rgba(0,0,0,0.3);border-radius:12px;padding:8px 4px;}
+.tally-num{font-size:20px;font-weight:900;color:#f8fafc;}
+.tally-lbl{font-size:9px;color:#64748b;letter-spacing:0.5px;}
+.crave-btn{width:100%;padding:18px;border-radius:18px;font-size:16px;font-weight:900;cursor:pointer;background:linear-gradient(135deg,#dc2626,#7f1d1d);border:none;color:#fff;letter-spacing:0.5px;box-shadow:0 8px 24px rgba(220,38,38,0.4);margin:12px 0;text-transform:uppercase;animation:pulse 2.5s ease-in-out infinite;}
+@keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.02);}}
+.tally-btn-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;}
+.tally-btn{padding:14px 10px;border-radius:14px;font-weight:800;font-size:13px;cursor:pointer;border:2px solid transparent;}
+.tally-btn-resist{background:linear-gradient(135deg,#064e3b,#022c22);color:#22d3ee;border-color:#0e7490;}
+.tally-btn-slip{background:linear-gradient(135deg,#3a0f1f,#1a0a0e);color:#fda4af;border-color:#7f1d1d;}
+.quest{display:flex;gap:12px;padding:11px;background:linear-gradient(135deg,#150823,#0d0419);border:1px solid #261240;border-radius:14px;margin-bottom:8px;align-items:center;cursor:pointer;}
+.quest.done{opacity:0.55;border-color:#22d3ee44;}
+.quest-check{width:30px;height:30px;border-radius:50%;border:2px solid #475569;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:15px;}
+.quest.done .quest-check{background:linear-gradient(135deg,#22d3ee,#0891b2);border-color:#22d3ee;color:#fff;}
+.quest-body{flex:1;}
+.quest-title{font-size:13px;font-weight:700;color:#f8fafc;line-height:1.2;}
+.quest.done .quest-title{text-decoration:line-through;color:#64748b;}
+.quest-xp{background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#0a0118;padding:3px 8px;border-radius:10px;font-size:10px;font-weight:900;flex-shrink:0;}
+.ring-wrap{display:flex;flex-direction:column;align-items:center;padding:10px 0;}
+.macro-pill{flex:1;text-align:center;padding:8px 4px;background:#0a0118;border-radius:10px;}
+.macro-num{font-size:15px;font-weight:800;}
+.macro-lbl{font-size:9px;color:#64748b;letter-spacing:0.5px;margin-top:1px;}
+.lesson{background:linear-gradient(160deg,#150823,#0d0419);border:1px solid #261240;border-radius:16px;padding:14px;margin-bottom:8px;cursor:pointer;}
+.lesson.read{border-color:#22d3ee44;}
+.lesson-tag{display:inline-block;font-size:9px;padding:3px 8px;border-radius:10px;font-weight:800;margin-bottom:8px;}
+.lesson-title{font-size:14px;font-weight:800;color:#f8fafc;line-height:1.3;margin-bottom:5px;}
+.lesson-meta{font-size:10px;color:#64748b;display:flex;gap:10px;}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.8);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:300;display:none;align-items:flex-end;}
+.modal-bg.show{display:flex;}
+.modal{background:linear-gradient(180deg,#1a0a2e,#0a0118);border-top-left-radius:28px;border-top-right-radius:28px;width:100%;max-width:430px;margin:0 auto;padding:18px 16px 30px;max-height:88vh;overflow-y:auto;border-top:1px solid #261240;animation:slideup 0.35s cubic-bezier(0.34,1.56,0.64,1);}
+@keyframes slideup{from{transform:translateY(100%);}to{transform:translateY(0);}}
+.modal-grip{width:40px;height:4px;background:#475569;border-radius:2px;margin:0 auto 12px;}
+.modal-close{background:#1f0a2e;border:none;border-radius:50%;width:30px;height:30px;color:#94a3b8;font-size:18px;cursor:pointer;}
+.workout-card{background:linear-gradient(135deg,#150823,#0d0419);border:1px solid #261240;border-radius:14px;padding:12px;margin-bottom:8px;}
+.workout-name{font-size:14px;font-weight:800;color:#f8fafc;}
+.workout-meta{font-size:11px;color:#94a3b8;margin-top:3px;}
+.set-row{display:flex;gap:6px;align-items:center;margin-top:7px;flex-wrap:wrap;}
+.set-pill{background:#0a0118;border:1px solid #261240;padding:4px 9px;border-radius:8px;font-size:11px;color:#94a3b8;cursor:pointer;}
+.set-pill.done{background:#0e7490;border-color:#22d3ee;color:#fff;font-weight:700;}
+.boxing-timer{text-align:center;padding:20px;background:radial-gradient(ellipse at top,#1f1414,#0a0118);border-radius:20px;border:1px solid #4a1717;margin-bottom:10px;}
+.timer-display{font-size:60px;font-weight:900;color:#fbbf24;line-height:1;}
+.timer-phase{font-size:13px;font-weight:800;color:#94a3b8;letter-spacing:2px;margin-top:6px;}
+.timer-round{font-size:11px;color:#64748b;margin-top:3px;}
+.habit-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px;}
+.habit-cell{aspect-ratio:1;border-radius:5px;border:1px solid #1f0a2e;}
+.bars{display:flex;gap:4px;align-items:flex-end;height:90px;margin-top:10px;}
+.bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;}
+.bar{width:100%;border-radius:4px 4px 0 0;}
+.badge-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+.badge{aspect-ratio:1;background:linear-gradient(135deg,#150823,#0a0118);border:1px solid #261240;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;}
+.badge.locked{opacity:0.3;filter:grayscale(1);}
+.badge.unlocked{background:linear-gradient(135deg,#fbbf24,#f97316);border-color:#fbbf24;}
+.confetti{position:fixed;top:50%;left:50%;font-size:80px;z-index:500;animation:bigpop 1.5s ease-out forwards;pointer-events:none;}
+@keyframes bigpop{0%{transform:translate(-50%,-50%) scale(0);}50%{transform:translate(-50%,-50%) scale(1.2) rotate(180deg);}100%{transform:translate(-50%,-50%) scale(0) rotate(360deg);opacity:0;}}
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#22d3ee,#0891b2);color:#fff;padding:11px 20px;border-radius:30px;font-weight:800;font-size:13px;z-index:400;}
+.tag-aesthetic{background:#a78bfa22;color:#a78bfa;}
+.tag-ai{background:#22d3ee22;color:#22d3ee;}
+.tag-people{background:#10b98122;color:#10b981;}
+.tag-boxing{background:#ef444422;color:#ef4444;}
+.tag-claude{background:#f9731622;color:#f97316;}
+.tag-youtube{background:#ec489922;color:#ec4899;}
+.activity-rings{display:flex;justify-content:center;gap:14px;margin:10px 0;}
+.act-ring-block{text-align:center;}
+.act-ring-label{font-size:9px;color:#94a3b8;margin-top:4px;font-weight:700;text-transform:uppercase;}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="topbar">
+<div class="top-row">
+<div class="streak-badge">🔥 <span id="t-streak">0</span></div>
+<div style="text-align:center;">
+<div style="font-size:10px;color:#94a3b8;letter-spacing:2px;font-weight:700;">LIBERATE</div>
+<div style="font-size:9px;color:#475569;">Day <span id="t-day">1</span>/21 · <span id="t-status">Active</span></div>
+</div>
+<div style="display:flex;gap:6px;align-items:center;">
+<div class="countdown"><div class="countdown-num" id="t-days-sept">—</div><div class="countdown-label">to Sept</div></div>
+<button onclick="openSettings()" style="background:#1f0a2e;border:1px solid #261240;border-radius:50%;width:32px;height:32px;color:#a78bfa;font-size:15px;">⚙️</button>
+</div>
+</div>
+<div class="xp-bar"><div class="xp-fill" id="t-xp-fill" style="width:0%;"></div></div>
+<div class="xp-text"><span>Level <span id="t-level">1</span></span><span><span id="t-xp">0</span> / <span id="t-xp-need">100</span> XP</span></div>
+</div>
+
+<div id="page-today" class="page active">
+<div class="tobacco-hero">
+<div class="day-counter">TOBACCO TAPER · DAY <span id="th-day">1</span></div>
+<div class="day-num" id="th-target">12</div>
+<div class="day-of-21">Today's max · <span id="th-current" style="color:#fff">0</span> used</div>
+<div class="tally-grid">
+<div class="tally-stat"><div class="tally-num" id="th-resist">0</div><div class="tally-lbl">RESISTED</div></div>
+<div class="tally-stat"><div class="tally-num" id="th-saved">₹0</div><div class="tally-lbl">SAVED</div></div>
+<div class="tally-stat"><div class="tally-num" id="th-streak2">0</div><div class="tally-lbl">CLEAN DAYS</div></div>
+</div>
+<button class="crave-btn" onclick="openCraveModal()">🆘 CRAVING — RESCUE ME</button>
+<div class="tally-btn-row">
+<button class="tally-btn tally-btn-resist" onclick="addTally('resist')">✊ Resisted</button>
+<button class="tally-btn tally-btn-slip" onclick="addTally('used')">😔 Used 1</button>
+</div>
+</div>
+<div class="card"><div class="ctitle">⚡ Today's Activity</div><div class="activity-rings" id="act-rings"></div></div>
+<div class="card">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+<div class="ctitle" style="margin:0;">🎯 Daily Quests</div>
+<span style="font-size:10px;color:#94a3b8;font-weight:700;"><span id="quest-done">0</span>/<span id="quest-total">8</span></span>
+</div>
+<div id="quest-list"></div>
+</div>
+<div class="card">
+<div class="ctitle">📊 Quick Log</div>
+<div class="row" style="margin-top:8px;">
+<input class="inp" type="number" step="0.1" id="weight-in" placeholder="Weight (kg)" style="flex:1;">
+<button class="btn" onclick="logWeight()">Save</button>
+</div>
+<div class="row" style="margin-top:8px;">
+<input class="inp" type="number" id="waist-in" placeholder="Waist (cm)" style="flex:1;">
+<button class="btn btn-orange" onclick="logWaist()">Save</button>
+</div>
+</div>
+</div>
+
+<div id="page-tobacco" class="page">
+<div class="tobacco-hero" style="margin-bottom:10px;">
+<div class="day-counter">21-DAY LIBERATION</div>
+<div class="day-num" id="tb-day">1</div>
+<div class="day-of-21">of 21 · <span id="tb-pct">5</span>% complete</div>
+<div class="tally-grid">
+<div class="tally-stat"><div class="tally-num" id="tb-streak">0</div><div class="tally-lbl">STREAK</div></div>
+<div class="tally-stat"><div class="tally-num" id="tb-clean">0</div><div class="tally-lbl">CLEAN DAYS</div></div>
+<div class="tally-stat"><div class="tally-num" id="tb-resisted">0</div><div class="tally-lbl">RESISTED</div></div>
+</div>
+</div>
+<div class="card card-glow">
+<div class="ctitle">📉 Today's Taper Target</div>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;">
+<div><div style="font-size:30px;font-weight:900;color:#fbbf24;line-height:1;"><span id="tap-current">0</span>/<span id="tap-target">12</span></div><div style="font-size:11px;color:#94a3b8;margin-top:2px;">used / max allowed</div></div>
+<div style="text-align:right;"><div id="tap-status" style="font-size:13px;font-weight:800;color:#22d3ee;">✓ Within limit</div><div style="font-size:10px;color:#64748b;margin-top:2px;">Tomorrow: <span id="tap-tom">11</span> max</div></div>
+</div>
+<div style="height:8px;background:#0a0118;border-radius:4px;margin-top:10px;overflow:hidden;"><div id="tap-bar" style="height:100%;background:linear-gradient(90deg,#22d3ee,#fbbf24,#ef4444);width:0%;"></div></div>
+</div>
+<div class="row" style="margin-bottom:10px;"><button class="btn btn-red" onclick="openCraveModal()" style="flex:1;font-size:14px;padding:14px;">🆘 Craving SOS</button></div>
+<div class="tally-btn-row" style="margin-bottom:10px;">
+<button class="tally-btn tally-btn-resist" onclick="addTally('resist')">✊ Resisted (+10 XP)</button>
+<button class="tally-btn tally-btn-slip" onclick="addTally('used')">😔 Used 1</button>
+</div>
+<div class="card"><div class="ctitle">📅 21-Day Taper Plan</div><div id="taper-schedule" style="margin-top:6px;"></div></div>
+<div class="card">
+<div class="ctitle">🧬 Your Body is Healing</div>
+<div style="background:linear-gradient(135deg,#064e3b,#022c22);border:1px solid #0e7490;border-radius:12px;padding:12px;margin-top:6px;">
+<div style="font-size:11px;color:#22d3ee;font-weight:700;letter-spacing:1px;">RIGHT NOW IN YOUR BODY:</div>
+<div id="healing-msg" style="font-size:13px;color:#f8fafc;margin-top:6px;line-height:1.4;">Heart rate normalising.</div>
+</div>
+</div>
+<div class="card">
+<div class="ctitle">💭 Your Why</div>
+<textarea id="why-text" placeholder="Why you're doing this..." style="width:100%;background:#0a0118;border:1px solid #261240;border-radius:12px;padding:11px;color:#f8fafc;font-size:13px;min-height:70px;outline:none;resize:none;font-family:inherit;" oninput="saveWhy()"></textarea>
+</div>
+</div>
+
+<div id="page-nutrition" class="page">
+<div class="card" style="background:linear-gradient(160deg,#150823,#0d0419);">
+<div class="ring-wrap"><svg id="cal-ring" width="180" height="180" viewBox="0 0 180 180"></svg><div style="font-size:11px;color:#64748b;margin-top:2px;">Goal: <b style="color:#f8fafc">2000</b> kcal · <span id="cal-pct">0</span>% used</div></div>
+<div class="row" style="gap:6px;margin-top:8px;">
+<div class="macro-pill"><div class="macro-num" id="m-p" style="color:#a78bfa">0g</div><div class="macro-lbl">PROTEIN</div></div>
+<div class="macro-pill"><div class="macro-num" id="m-c" style="color:#fbbf24">0g</div><div class="macro-lbl">CARBS</div></div>
+<div class="macro-pill"><div class="macro-num" id="m-f" style="color:#ef4444">0g</div><div class="macro-lbl">FAT</div></div>
+</div>
+<div id="cal-banner" style="margin-top:10px;padding:11px;border-radius:12px;background:linear-gradient(135deg,#064e3b,#022c22);border:1px solid #22d3ee44;text-align:center;">
+<div id="cal-banner-main" style="font-size:18px;font-weight:900;color:#22d3ee;">✅ 2000 kcal remaining</div>
+<div style="font-size:10px;color:#64748b;margin-top:2px;"><span id="cal-eaten">0</span> eaten · 2000 daily goal</div>
+</div>
+</div>
+<div class="card"><div class="row"><span style="font-size:18px;">📅</span><input class="inp" type="date" id="cal-date" style="flex:1;" onchange="renderNutrition()"></div></div>
+<div class="card">
+<div class="ctitle">+ Add Food</div>
+<div class="row" style="margin-top:8px;">
+<input class="inp" id="food-search" type="text" placeholder="Type food (dal, idli, biryani...)" style="flex:1;" oninput="searchFood()" autocomplete="off">
+<input class="inp" id="food-qty" type="number" min="0.5" step="0.5" value="1" style="width:55px;text-align:center;" oninput="searchFood()">
+</div>
+<div style="font-size:9px;color:#475569;margin-top:3px;">Right box = qty (1 = 1 serving)</div>
+<div id="search-results"></div>
+</div>
+<div class="card" id="food-log-card" style="display:none;">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+<div class="ctitle" style="margin:0;">📋 Food Log</div>
+<span id="log-total-top" style="font-size:11px;font-weight:800;color:#22d3ee;"></span>
+</div>
+<div id="food-log"></div>
+</div>
+</div>
+
+<div id="page-workout" class="page">
+<div class="card" style="padding:10px;">
+<div class="row" style="gap:6px;">
+<button id="sess-am" class="btn" onclick="setSession('am')" style="flex:1;">☀️ AM Session</button>
+<button id="sess-pm" class="btn" onclick="setSession('pm')" style="flex:1;background:#1f0a2e;color:#94a3b8;box-shadow:none;">🌙 PM Session</button>
+</div>
+</div>
+<div class="card">
+<div class="ctitle" style="margin:0;">TODAY · <span id="day-name">MONDAY</span></div>
+<div id="split-name" style="font-size:18px;font-weight:900;color:#a78bfa;margin-top:4px;">Push Day</div>
+<div style="font-size:11px;color:#64748b;margin-top:2px;">Dumbbells 20kg + W-rod + Pull bar + Punching bag</div>
+</div>
+<div id="workout-list"></div>
+<div class="card" style="border-color:#ef444433;">
+<div class="ctitle" style="color:#ef4444;">🥊 Boxing Skill of the Day</div>
+<div style="margin-top:6px;">
+<div id="bx-title" style="font-size:14px;font-weight:800;color:#f8fafc;">Lesson 1</div>
+<div id="bx-desc" style="font-size:12px;color:#94a3b8;margin-top:4px;line-height:1.5;">Description</div>
+<button class="btn" style="margin-top:8px;background:linear-gradient(135deg,#ef4444,#7f1d1d);" onclick="openBoxingTimer()">⏱️ Start Round Timer</button>
+</div>
+</div>
+</div>
+
+<div id="page-learn" class="page">
+<div class="card card-glow" style="background:linear-gradient(135deg,#1a0a2e,#0d0419);border-color:#a78bfa44;">
+<div style="font-size:13px;font-weight:800;color:#a78bfa;">📚 Liberation Library</div>
+<div style="font-size:11px;color:#94a3b8;margin-top:4px;line-height:1.5;">Every craving = 90 sec. Read 1 lesson, beat 1 craving.</div>
+<div style="display:flex;gap:6px;margin-top:8px;font-size:10px;">
+<span style="background:#a78bfa22;color:#a78bfa;padding:3px 8px;border-radius:8px;font-weight:700;"><span id="learn-read">0</span> read</span>
+<span style="background:#22d3ee22;color:#22d3ee;padding:3px 8px;border-radius:8px;font-weight:700;"><span id="learn-xp">0</span> XP</span>
+</div>
+</div>
+<div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px;">
+<button class="set-pill" id="lf-all" onclick="filterLessons('All',this)" style="padding:5px 12px;background:#a78bfa22;color:#a78bfa;border-color:#a78bfa;font-weight:800;">All</button>
+<button class="set-pill" onclick="filterLessons('Aesthetic',this)" style="padding:5px 12px;">💪 Aesthetic</button>
+<button class="set-pill" onclick="filterLessons('AI',this)" style="padding:5px 12px;">🤖 AI</button>
+<button class="set-pill" onclick="filterLessons('People',this)" style="padding:5px 12px;">👥 People</button>
+<button class="set-pill" onclick="filterLessons('Boxing',this)" style="padding:5px 12px;">🥊 Boxing</button>
+<button class="set-pill" onclick="filterLessons('Claude',this)" style="padding:5px 12px;">⚡ Claude</button>
+<button class="set-pill" onclick="filterLessons('YouTube',this)" style="padding:5px 12px;">📹 YT</button>
+</div>
+<div id="lesson-list"></div>
+</div>
+
+<div id="page-progress" class="page">
+<div class="card card-glow" style="background:radial-gradient(ellipse at top,#1a0a2e,#0d0419);text-align:center;">
+<div style="font-size:11px;color:#94a3b8;letter-spacing:3px;font-weight:700;">SEPTEMBER GOAL</div>
+<div style="font-size:48px;font-weight:900;background:linear-gradient(135deg,#a78bfa,#22d3ee);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;line-height:1;margin:8px 0;" id="p-days-sept">—</div>
+<div style="font-size:12px;color:#94a3b8;">days to transformation</div>
+<div style="margin-top:10px;height:8px;background:#0a0118;border-radius:4px;overflow:hidden;"><div id="p-sept-bar" style="height:100%;background:linear-gradient(90deg,#a78bfa,#22d3ee);width:0%;"></div></div>
+<div style="font-size:10px;color:#64748b;margin-top:4px;"><span id="p-current-w">85</span> kg → <span style="color:#22d3ee;font-weight:800;">75 kg</span></div>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+<div class="card" style="text-align:center;padding:14px 8px;margin:0;"><div style="font-size:24px;">💪</div><div id="ps-workouts" style="font-size:22px;font-weight:900;color:#a78bfa;margin-top:4px;">0</div><div style="font-size:9px;color:#64748b;">WORKOUTS</div></div>
+<div class="card" style="text-align:center;padding:14px 8px;margin:0;"><div style="font-size:24px;">📚</div><div id="ps-lessons" style="font-size:22px;font-weight:900;color:#22d3ee;margin-top:4px;">0</div><div style="font-size:9px;color:#64748b;">LESSONS</div></div>
+<div class="card" style="text-align:center;padding:14px 8px;margin:0;"><div style="font-size:24px;">🚭</div><div id="ps-clean" style="font-size:22px;font-weight:900;color:#fbbf24;margin-top:4px;">0</div><div style="font-size:9px;color:#64748b;">CLEAN DAYS</div></div>
+<div class="card" style="text-align:center;padding:14px 8px;margin:0;"><div style="font-size:24px;">🔥</div><div id="ps-streak" style="font-size:22px;font-weight:900;color:#f97316;margin-top:4px;">0</div><div style="font-size:9px;color:#64748b;">STREAK</div></div>
+</div>
+<div class="card"><div class="ctitle">🏆 Achievements</div><div class="badge-grid" id="badge-grid"></div></div>
+<div class="card"><div class="ctitle">⚖️ Weight Journey</div><div id="weight-chart" class="bars"><div style="color:#475569;font-size:11px;">Log weight to see chart</div></div></div>
+<div class="card"><div class="ctitle">📅 Last 35 Days</div><div class="habit-grid" id="habit-grid"></div></div>
+<div class="card"><div class="ctitle">📈 Weekly Avg Calories</div><div id="cal-week-bars" class="bars"><div style="color:#475569;font-size:11px;">Log meals to see</div></div></div>
+<div class="card"><div class="ctitle">🗺️ Path to September</div><div id="roadmap-list"></div></div>
+</div>
+
+<nav class="nav">
+<button class="nav-btn active" id="nav-today" onclick="goTab('today')"><span class="nav-icon">🏠</span><span class="nav-label">Today</span><div class="nav-dot"></div></button>
+<button class="nav-btn" id="nav-tobacco" onclick="goTab('tobacco')"><span class="nav-icon">🚭</span><span class="nav-label">Liberate</span><div class="nav-dot"></div></button>
+<button class="nav-btn" id="nav-nutrition" onclick="goTab('nutrition')"><span class="nav-icon">🍽️</span><span class="nav-label">Food</span><div class="nav-dot"></div></button>
+<button class="nav-btn" id="nav-workout" onclick="goTab('workout')"><span class="nav-icon">💪</span><span class="nav-label">Train</span><div class="nav-dot"></div></button>
+<button class="nav-btn" id="nav-learn" onclick="goTab('learn')"><span class="nav-icon">📚</span><span class="nav-label">Learn</span><div class="nav-dot"></div></button>
+<button class="nav-btn" id="nav-progress" onclick="goTab('progress')"><span class="nav-icon">📊</span><span class="nav-label">Progress</span><div class="nav-dot"></div></button>
+</nav>
+</div>
+
+<div class="modal-bg" id="crave-modal" onclick="if(event.target.id==='crave-modal')closeCraveModal()">
+<div class="modal">
+<div class="modal-grip"></div>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+<div style="font-size:16px;font-weight:900;color:#f8fafc;">🆘 Craving Rescue</div>
+<button class="modal-close" onclick="closeCraveModal()">×</button>
+</div>
+<div style="background:linear-gradient(135deg,#3a0f1f,#1a0a0e);border:1px solid #7f1d1d;border-radius:14px;padding:14px;text-align:center;margin-bottom:12px;">
+<div style="font-size:11px;color:#fda4af;letter-spacing:1px;font-weight:700;">RIDE THE WAVE — 90 SEC</div>
+<div id="crave-timer" style="font-size:50px;font-weight:900;color:#fbbf24;margin:8px 0;">1:30</div>
+<div style="font-size:11px;color:#94a3b8;">Cravings ALWAYS pass.</div>
+</div>
+<div id="crave-tip" style="background:#0a0118;border-radius:12px;padding:14px;font-size:14px;color:#fbbf24;line-height:1.6;margin-bottom:12px;border-left:3px solid #f97316;">💡 Tip will appear</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+<button class="btn btn-green" onclick="craveResolved()">✊ Resisted (+15 XP)</button>
+<button class="btn" style="background:#1f0a2e;color:#94a3b8;box-shadow:none;" onclick="getNewTip()">🔄 New Tip</button>
+</div>
+<button class="btn" style="width:100%;background:#150823;color:#a78bfa;box-shadow:none;border:1px solid #261240;" onclick="goLearnFromCrave()">📚 Open Learning Library</button>
+</div>
+</div>
+
+<div class="modal-bg" id="lesson-modal" onclick="if(event.target.id==='lesson-modal')closeLessonModal()">
+<div class="modal">
+<div class="modal-grip"></div>
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px;">
+<div>
+<div id="lm-tag" class="lesson-tag tag-aesthetic">AESTHETIC</div>
+<div id="lm-title" style="font-size:18px;font-weight:900;color:#f8fafc;line-height:1.3;">Title</div>
+</div>
+<button class="modal-close" onclick="closeLessonModal()">×</button>
+</div>
+<div id="lm-body" style="font-size:14px;color:#cbd5e1;line-height:1.7;margin-bottom:14px;"></div>
+<div style="background:linear-gradient(135deg,#1a0728,#0a0118);border:1px solid #261240;border-radius:12px;padding:12px;margin-bottom:12px;">
+<div style="font-size:10px;color:#a78bfa;letter-spacing:1px;font-weight:800;margin-bottom:5px;">YOUR ACTION</div>
+<div id="lm-action-text" style="font-size:13px;color:#f8fafc;"></div>
+</div>
+<button class="btn" style="width:100%;background:linear-gradient(135deg,#22d3ee,#0891b2);" onclick="markLessonRead()">✓ Mark Read (+25 XP)</button>
+</div>
+</div>
+
+<div class="modal-bg" id="boxing-modal" onclick="if(event.target.id==='boxing-modal')closeBoxingModal()">
+<div class="modal">
+<div class="modal-grip"></div>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+<div style="font-size:16px;font-weight:900;color:#f8fafc;">🥊 Boxing Timer</div>
+<button class="modal-close" onclick="closeBoxingModal()">×</button>
+</div>
+<div class="boxing-timer">
+<div class="timer-display" id="bx-timer">3:00</div>
+<div class="timer-phase" id="bx-phase">READY</div>
+<div class="timer-round">Round <span id="bx-round">1</span> / 3</div>
+</div>
+<div class="row" style="gap:8px;">
+<button class="btn btn-orange" id="bx-start" onclick="boxingStart()" style="flex:1;">▶ Start</button>
+<button class="btn" onclick="boxingReset()" style="flex:1;background:#1f0a2e;color:#94a3b8;box-shadow:none;">↻ Reset</button>
+</div>
+</div>
+</div>
+
+<div class="modal-bg" id="settings-modal" onclick="if(event.target.id==='settings-modal')closeSettings()">
+<div class="modal">
+<div class="modal-grip"></div>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+<div style="font-size:18px;font-weight:900;color:#f8fafc;">⚙️ Journey Controls</div>
+<button class="modal-close" onclick="closeSettings()">×</button>
+</div>
+<div id="journey-status-banner" style="background:linear-gradient(135deg,#064e3b,#022c22);border:1px solid #22d3ee44;border-radius:14px;padding:14px;margin-bottom:14px;text-align:center;">
+<div id="js-icon" style="font-size:32px;">🟢</div>
+<div id="js-status" style="font-size:16px;font-weight:900;color:#22d3ee;margin-top:4px;">Active</div>
+<div id="js-meta" style="font-size:11px;color:#94a3b8;margin-top:3px;">Day 1 of 21</div>
+</div>
+<button id="btn-start" class="btn btn-green" onclick="journeyStart()" style="width:100%;padding:16px;font-size:14px;margin-bottom:8px;display:none;">🚀 START Journey</button>
+<button id="btn-pause" class="btn btn-orange" onclick="journeyPause()" style="width:100%;padding:14px;font-size:13px;margin-bottom:8px;display:none;">⏸ Pause</button>
+<button id="btn-resume" class="btn btn-green" onclick="journeyResume()" style="width:100%;padding:14px;font-size:13px;margin-bottom:8px;display:none;">▶ Resume</button>
+<button class="btn btn-red" onclick="confirmReset()" style="width:100%;padding:14px;font-size:13px;margin-bottom:14px;">↻ Reset All</button>
+</div>
+</div>
+
+<div class="modal-bg" id="reset-modal" onclick="if(event.target.id==='reset-modal')document.getElementById('reset-modal').classList.remove('show')">
+<div class="modal" style="max-width:380px;">
+<div class="modal-grip"></div>
+<div style="text-align:center;padding:8px 4px;">
+<div style="font-size:48px;">⚠️</div>
+<div style="font-size:18px;font-weight:900;color:#ef4444;margin-top:6px;">Reset Everything?</div>
+<div style="font-size:13px;color:#94a3b8;margin-top:8px;line-height:1.5;">This erases all progress permanently.</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;">
+<button class="btn" onclick="document.getElementById('reset-modal').classList.remove('show')" style="background:#1f0a2e;color:#94a3b8;box-shadow:none;">Cancel</button>
+<button class="btn btn-red" onclick="journeyReset()">Yes, Reset</button>
+</div>
+</div>
+</div>
+</div>
+
+<script>
+const SW=85,GW=75,ST=12,TD=21,GC=2000;
+const SD=new Date(new Date().getFullYear(),8,1);if(SD<new Date())SD.setFullYear(SD.getFullYear()+1);
+const TIPS=["🌬️ Breathe in 4 sec, hold 7, out 8. Repeat 3x.","💧 Drink 500ml COLD water in one go.","✊ Drop and do 20 push-ups RIGHT NOW.","🥊 Punching bag — 30 seconds of jabs.","🚶 Walk outside for 5 min.","🧊 Hold ice in fist 30 sec.","🍬 Cinnamon stick or sugar-free gum.","📱 Open Learn tab — 90 sec of growth.","💰 ₹50 × 12/day × 30 = ₹18K/month saved.","🎯 You're on Day __ of 21. Don't restart.","🪞 Look in mirror. Say: 'I am stronger.'","🌱 Every minute clean = lungs healing.","📖 Read your Why note now.","🥗 Eat 1 fruit. Chew slowly.","💪 1 set of 20kg curls until failure."];
+const FOODS=[{n:'Dal (1 cup)',c:230,p:14,cb:40,f:1},{n:'Moong dal (1 cup)',c:212,p:14,cb:38,f:1},{n:'Rajma (1 cup)',c:215,p:13,cb:39,f:1},{n:'Chana masala (1 cup)',c:269,p:15,cb:45,f:4},{n:'Sambar (1 cup)',c:100,p:5,cb:18,f:2},{n:'Rice (1 cup)',c:200,p:4,cb:44,f:0},{n:'Brown rice (1 cup)',c:215,p:5,cb:45,f:2},{n:'Biryani veg (1 cup)',c:290,p:8,cb:48,f:8},{n:'Biryani chicken (1 cup)',c:340,p:18,cb:42,f:12},{n:'Roti (1)',c:80,p:3,cb:15,f:1},{n:'Chapati ghee',c:120,p:3,cb:18,f:4},{n:'Paratha plain (1)',c:170,p:4,cb:25,f:6},{n:'Aloo paratha (1)',c:260,p:5,cb:36,f:11},{n:'Naan (1)',c:262,p:9,cb:45,f:5},{n:'Idli (2)',c:140,p:4,cb:28,f:1},{n:'Dosa plain',c:170,p:4,cb:28,f:5},{n:'Masala dosa',c:386,p:8,cb:55,f:14},{n:'Uttapam',c:160,p:5,cb:24,f:5},{n:'Vada (2)',c:200,p:6,cb:18,f:11},{n:'Upma (1 cup)',c:185,p:6,cb:30,f:6},{n:'Pongal (1 cup)',c:240,p:7,cb:38,f:7},{n:'Chicken breast 100g',c:165,p:31,cb:0,f:4},{n:'Chicken curry (1 cup)',c:260,p:24,cb:6,f:16},{n:'Tandoori chicken 100g',c:175,p:32,cb:2,f:5},{n:'Fish grilled 100g',c:130,p:26,cb:0,f:3},{n:'Fish curry (1 cup)',c:230,p:22,cb:7,f:13},{n:'Egg whole',c:78,p:6,cb:1,f:5},{n:'Egg white',c:17,p:4,cb:0,f:0},{n:'Paneer 100g',c:265,p:18,cb:3,f:20},{n:'Paneer bhurji (1 cup)',c:280,p:18,cb:8,f:20},{n:'Tofu 100g',c:144,p:17,cb:3,f:9},{n:'Sprouts (1 cup)',c:31,p:3,cb:6,f:0},{n:'Roasted chana 30g',c:120,p:7,cb:20,f:2},{n:'Makhana 30g',c:107,p:4,cb:20,f:1},{n:'Dhokla (3)',c:200,p:7,cb:33,f:5},{n:'Khakhra (2)',c:90,p:3,cb:15,f:2},{n:'Poha (1 cup)',c:180,p:4,cb:30,f:5},{n:'Chilla besan (2)',c:180,p:8,cb:30,f:3},{n:'Buttermilk',c:40,p:3,cb:5,f:1},{n:'Curd 100g',c:61,p:3,cb:5,f:3},{n:'Greek yogurt 100g',c:97,p:9,cb:4,f:5},{n:'Milk 250ml',c:150,p:8,cb:12,f:8},{n:'Coconut water',c:45,p:2,cb:9,f:0},{n:'Black coffee',c:5,p:0,cb:1,f:0},{n:'Green tea',c:2,p:0,cb:0,f:0},{n:'Masala chai sweet',c:90,p:3,cb:14,f:3},{n:'Banana medium',c:105,p:1,cb:27,f:0},{n:'Apple medium',c:95,p:0,cb:25,f:0},{n:'Mango (1 cup)',c:99,p:1,cb:25,f:0},{n:'Whey protein scoop',c:120,p:25,cb:3,f:2},{n:'Mass gainer scoop',c:380,p:18,cb:65,f:5},{n:'Oats 40g',c:155,p:7,cb:26,f:3},{n:'Peanut butter tbsp',c:94,p:4,cb:3,f:8},{n:'Almonds (10)',c:70,p:3,cb:2,f:6},{n:'Sweet potato 100g',c:86,p:2,cb:20,f:0},{n:'Salad mixed',c:50,p:2,cb:10,f:0}];
+const WK={Mon:{name:'Push Day',am:[{n:'Push-ups',sets:4,reps:'15-20',meta:'Warmup'},{n:'DB Bench Press',sets:4,reps:'10-12',meta:'2x20kg'},{n:'DB Shoulder Press',sets:4,reps:'10-12',meta:'2x15kg'},{n:'DB Lateral Raise',sets:3,reps:'12-15',meta:'2x7.5kg'},{n:'Tricep Dips',sets:3,reps:'AMRAP',meta:'Bodyweight'},{n:'DB Tricep Overhead',sets:3,reps:'12',meta:'1x15kg'}],pm:[{n:'Bag — Jab/Cross',sets:5,reps:'2 min',meta:'Round'},{n:'Shadow Boxing',sets:3,reps:'3 min',meta:'Form'},{n:'Plank',sets:3,reps:'60s',meta:'Core'},{n:'Walking',sets:1,reps:'15 min',meta:'Cool'}]},Tue:{name:'Pull Day',am:[{n:'Pull-ups',sets:4,reps:'AMRAP',meta:'Bar'},{n:'DB Bent-over Row',sets:4,reps:'10-12',meta:'2x20kg'},{n:'DB Single-arm Row',sets:3,reps:'10/side',meta:'1x20kg'},{n:'W-Rod Curl',sets:4,reps:'10-12',meta:'15-20kg'},{n:'DB Hammer Curl',sets:3,reps:'12',meta:'2x12.5kg'},{n:'Face Pulls',sets:3,reps:'15',meta:'Rear delt'}],pm:[{n:'Bag — Combo 1-2-3',sets:5,reps:'2 min',meta:'Speed'},{n:'Burpees',sets:4,reps:'10',meta:'Cardio'},{n:'Hanging Leg Raises',sets:3,reps:'10-15',meta:'Bar'},{n:'Stretch',sets:1,reps:'10 min',meta:''}]},Wed:{name:'Legs + Core',am:[{n:'Squats',sets:1,reps:'30',meta:'Warmup'},{n:'DB Goblet Squat',sets:4,reps:'12-15',meta:'1x20kg'},{n:'DB RDL',sets:4,reps:'10-12',meta:'2x20kg'},{n:'DB Lunges',sets:3,reps:'10/leg',meta:'2x12.5kg'},{n:'DB Calf Raise',sets:4,reps:'15-20',meta:'2x20kg'},{n:'Plank',sets:3,reps:'60s',meta:''},{n:'Russian Twists',sets:3,reps:'20',meta:'10kg'}],pm:[{n:'Footwork Drill',sets:4,reps:'2 min',meta:'Pivot'},{n:'Jump Rope',sets:3,reps:'2 min',meta:''},{n:'Knee Raises',sets:3,reps:'12',meta:''},{n:'Walk',sets:1,reps:'15 min',meta:''}]},Thu:{name:'Push Day 2',am:[{n:'Incline Push-ups',sets:4,reps:'15',meta:'Elevated'},{n:'DB Floor Press',sets:4,reps:'10',meta:'2x20kg'},{n:'DB Arnold Press',sets:4,reps:'10',meta:'2x12.5kg'},{n:'DB Front Raise',sets:3,reps:'12',meta:'2x7.5kg'},{n:'Diamond Push-ups',sets:3,reps:'15',meta:'Tricep'},{n:'Skull Crusher',sets:3,reps:'12',meta:'10kg'}],pm:[{n:'Bag — Hooks',sets:5,reps:'2 min',meta:'L+R'},{n:'Mountain Climbers',sets:4,reps:'30s',meta:'HIIT'},{n:'Plank',sets:3,reps:'60s',meta:''},{n:'Walk',sets:1,reps:'15 min',meta:''}]},Fri:{name:'Pull Day 2',am:[{n:'Wide Pull-ups',sets:4,reps:'AMRAP',meta:''},{n:'DB Pendlay Row',sets:4,reps:'8-10',meta:'2x20kg'},{n:'DB Pullover',sets:3,reps:'12',meta:'1x15kg'},{n:'Reverse Curl',sets:3,reps:'12',meta:'12kg'},{n:'Concentration Curl',sets:3,reps:'10/arm',meta:'1x10kg'},{n:'Dead Hangs',sets:3,reps:'30s',meta:'Grip'}],pm:[{n:'Bag — Free Round',sets:5,reps:'3 min',meta:'Combos'},{n:'Plank Variations',sets:3,reps:'45s',meta:''},{n:'Leg Raises',sets:3,reps:'12',meta:''},{n:'Stretch',sets:1,reps:'10 min',meta:''}]},Sat:{name:'Boxing + Conditioning',am:[{n:'Shadow Boxing',sets:3,reps:'3 min',meta:'Warmup'},{n:'Bag — All Combos',sets:5,reps:'3 min',meta:''},{n:'Burpees',sets:5,reps:'10',meta:''},{n:'DB Thrusters',sets:4,reps:'12',meta:'2x12.5kg'},{n:'Renegade Rows',sets:3,reps:'10/side',meta:'2x15kg'},{n:'Plank to Push-up',sets:3,reps:'10',meta:''}],pm:[{n:'Light Walk',sets:1,reps:'20 min',meta:'Recovery'},{n:'Stretch',sets:1,reps:'15 min',meta:''}]},Sun:{name:'Rest + Mobility',am:[{n:'Walking',sets:1,reps:'30 min',meta:'Outdoor'},{n:'Full Body Stretch',sets:1,reps:'15 min',meta:''},{n:'Meditation',sets:1,reps:'10 min',meta:''}],pm:[{n:'Plan Next Week',sets:1,reps:'15 min',meta:''},{n:'Meal Prep',sets:1,reps:'1 hr',meta:''}]}};
+const BX=[{t:'Lesson 1: The Stance',d:'Feet shoulder-width, lead foot 45°, knees soft, hands at chin, chin tucked.'},{t:'Lesson 2: The Jab',d:'Snap lead hand straight, rotate fist palm-down, retract instantly.'},{t:'Lesson 3: The Cross',d:'Pivot rear foot, rotate hips, drive rear hand straight.'},{t:'Lesson 4: Lead Hook',d:'Lead elbow at 90°, rotate hips, swing horizontally.'},{t:'Lesson 5: Rear Hook',d:'Same as lead hook but with rear hand.'},{t:'Lesson 6: Uppercut',d:'Drop rear hand, drive up through legs and hips.'},{t:'Lesson 7: The Slip',d:'Move head off-line by bending at waist, left or right.'},{t:'Lesson 8: The Block',d:'Catch jabs with lead glove, parry crosses with rear.'},{t:'Lesson 9: Footwork',d:'Push-step movement. Never cross feet.'},{t:'Lesson 10: 1-2-3 Combo',d:'Jab → Cross → Lead Hook. 100 reps daily.'},{t:'Lesson 11: Body Shots',d:'Drop level. Target liver or solar plexus.'},{t:'Lesson 12: The Pivot',d:'Pivot off lead foot 45-90° to change angle.'},{t:'Lesson 13: Counter Punching',d:'Slip the jab, fire your own cross.'},{t:'Lesson 14: Conditioning',d:'3 min full effort + 1 min rest, repeat.'},{t:'Lesson 15: Sparring Mindset',d:'Light contact. Focus on technique not winning.'},{t:'Lesson 16: Roadwork',d:'2-3km easy run + sprints 3x/week.'}];
+const LS=[{tag:'Aesthetic',t:'The Aesthetic Formula',body:'Aesthetic ≠ huge. Build wide delts, keep waist tight. V-taper.',action:'Add 1 set of lateral raises EVERY workout for 21 days.'},{tag:'Aesthetic',t:'Cut First, Bulk Later',body:'At 85kg, cut to 75kg first. Lean base = muscle SHOWS.',action:'Eat 1800-2000 kcal until you see top 4 abs.'},{tag:'Aesthetic',t:'Protein is King',body:'1.6-2.2g/kg. At 85kg = 140-180g daily.',action:'Hit 150g protein today. Track in Food tab.'},{tag:'Aesthetic',t:'Compound Lifts',body:'Bench, row, squat, deadlift, OHP. Move most weight.',action:'Today must include 2 compound moves.'},{tag:'Aesthetic',t:'Sleep is Real Steroid',body:'7-9 hours. Most growth hormone in deep sleep.',action:'Phone on DND at 9:30 PM tonight.'},{tag:'Aesthetic',t:'Progressive Overload',body:'Beat last week. +1 rep, +1 set, or +1kg.',action:'Note today top weight. Beat next week.'},{tag:'Aesthetic',t:'Body Recomposition',body:'Lose fat AND gain muscle at -300 kcal + high protein.',action:'1800 kcal + 150g protein for 14 days.'},{tag:'Aesthetic',t:'Cardio for Aesthetics',body:'3-4 sessions/week. 20 min HIIT. Punching bag counts.',action:'Do 20 min punching bag today.'},{tag:'Aesthetic',t:'Water = Vascularity',body:'3-4 liters daily. Hydration = full muscles.',action:'Fill 1L bottle. Finish 3 today.'},{tag:'Aesthetic',t:'The Mirror Lies',body:'Track with weekly photos, waist, belt notch.',action:'Take shirtless mirror photo TODAY.'},{tag:'AI',t:'What Agentic AI Means',body:'Agent = AI that takes actions, not just chat. Claude with tools = agent.',action:'Read docs.anthropic.com/tool-use.'},{tag:'AI',t:'Top 5 AI Income Streams',body:'Build automations, sell prompts, AI SaaS, consulting, faceless YouTube.',action:'Pick ONE. List 3 SMBs that need it.'},{tag:'AI',t:'n8n + Claude = Money',body:'n8n free workflow. Connect Claude API. Build flows, sell as services.',action:'Sign up at n8n.io tonight.'},{tag:'AI',t:'MCP Goldmine',body:'Model Context Protocol. High-value low-competition skill.',action:'Visit modelcontextprotocol.io.'},{tag:'AI',t:'AI Resume Service',body:'Charge ₹1500-5000 per resume. Indian market huge.',action:'Redo 1 friend resume free this week.'},{tag:'AI',t:'Automate Day Job First',body:'Save 10 hrs/week. Bosses notice. Promotion follows.',action:'List 3 boring tasks. Automate one.'},{tag:'AI',t:'Indian SaaS Opportunity',body:'Hindi/Tamil/Telugu AI tools for SMBs underserved.',action:'Brainstorm 5 problems AI can solve.'},{tag:'AI',t:'Prompt Engineering',body:'₹10-30 LPA jobs. Practice = expertise.',action:'Learn 5 patterns at docs.anthropic.com.'},{tag:'AI',t:'Build in Public',body:'Document journey on LinkedIn. Audience grows.',action:'Post 1 thing learned today.'},{tag:'AI',t:'Income Ladder',body:'M1-3 learn. M4-6 ₹5K project. M7-12 ₹50K-1L/mo.',action:'Set 90-day goal. Write it down.'},{tag:'People',t:'Manage Up First',body:'Master communicating with YOUR boss. Weekly status.',action:'Send boss 3-line summary every Friday.'},{tag:'People',t:'1:1s Most Powerful',body:'30 min weekly. Ask "What\\'s blocking you?"',action:'Schedule weekly 1:1s with 10 team members.'},{tag:'People',t:'Praise Public, Criticize Private',body:'Public criticism = enemies. Private = growth.',action:'Praise 1 member by name in tomorrow standup.'},{tag:'People',t:'70-20-10 Delegation',body:'70% delegate, 20% guide, 10% do yourself.',action:'List top 5 tasks. Delegate 2.'},{tag:'People',t:'Hire on Attitude',body:'Skills learned. Attitude rarely changes.',action:'Next interview: "Tell me about a failure."'},{tag:'People',t:'Difficult Conversations SBI',body:'Situation, Behavior, Impact. Direct, no drama.',action:'Use SBI for hard feedback.'},{tag:'People',t:'Psychological Safety',body:'Team must feel safe to disagree.',action:'When bad idea: "Thanks — what made you think of it?"'},{tag:'People',t:'Disagree-Commit',body:'Once decided, commit fully. No politicking after.',action:'Tell team this principle this week.'},{tag:'People',t:'Energy is Contagious',body:'Walk in calm, team sharpens.',action:'Tomorrow: 10 push-ups + cold water before laptop.'},{tag:'People',t:'Build Your Replacement',body:'Mentor strongest report. Then promote.',action:'Pick 1 person. Tell them you grow them.'},{tag:'Claude',t:'Claude Daily Co-pilot',body:'Email, notes, analysis, code. Save 2-3 hrs/day.',action:'Tomorrow first task — Claude first, edit second.'},{tag:'Claude',t:'Claude Projects',body:'Upload team docs. Claude becomes context-aware.',action:'Create 1 Project tonight. Upload 3 docs.'},{tag:'Claude',t:'Better Prompts',body:'Role + context + format + tone. Specific beats vague.',action:'Rewrite last 3 prompts with structure.'},{tag:'Claude',t:'Claude for Decisions',body:'Argue both sides. Identify blind spots.',action:'Pick 1 stuck decision. Debate with Claude.'},{tag:'Claude',t:'Meeting Prep',body:'Dump agenda + goal. Claude predicts objections.',action:'Try for next meeting tomorrow.'},{tag:'Claude',t:'Build Mini-Tools',body:'Standup formatter, status template, checklist.',action:'Build 1 tool team needs this week.'},{tag:'Claude',t:'Claude Code for Devs',body:'Terminal AI agent. 3-5x dev productivity.',action:'Share docs/claude-code with dev lead.'},{tag:'Claude',t:'Use AI Openly',body:'Show boss the email Claude drafted. Be AI champion.',action:'Mention "I used Claude for X" in next 1:1.'},{tag:'Boxing',t:'Why Boxing for Aesthetics',body:'600-800 kcal/hr. Shoulders, core, cardio.',action:'Do 3x3 min on bag today.'},{tag:'Boxing',t:'Hand Wraps',body:'Always wrap. ₹300 on Amazon. Saves wrists.',action:'Order wraps TODAY if you don\\'t own them.'},{tag:'Boxing',t:'Breath Control',body:'Exhale "tssss" with every punch. 30% more power.',action:'1 min jab + sharp exhale in mirror.'},{tag:'Boxing',t:'Mental Game',body:'Manage fear, composure. Transfers to leading 10 people.',action:'After bag work, sit 2 min in stillness.'},{tag:'Boxing',t:'Find a Coach',body:'First 3 months YouTube. Then real coach.',action:'Search "boxing gym near me". Note 3 options.'},{tag:'YouTube',t:'Faceless YT Niches',body:'AI tutorials, finance, productivity, tool reviews.',action:'Pick 1 niche. Commit 30 days.'},{tag:'YouTube',t:'Equipment Almost Nothing',body:'Phone, OBS, Audacity, CapCut, Canva. ₹0.',action:'Download CapCut + Canva tonight.'},{tag:'YouTube',t:'30-Video Rule',body:'No channel succeeds before 30 videos. Most quit at 5.',action:'Mark calendar: Video 30 deadline.'},{tag:'YouTube',t:'Title + Thumbnail = 90%',body:'Bad content + great title = views.',action:'Find 5 viral videos. Screenshot thumbnails.'}];
+const ACH=[{id:'first',e:'🌱',name:'First Step',c:s=>s.tl>=1},{id:'s3',e:'🔥',name:'3-Day Fire',c:s=>s.st>=3},{id:'s7',e:'⚡',name:'Week Warrior',c:s=>s.st>=7},{id:'s21',e:'👑',name:'21-Day King',c:s=>s.st>=21},{id:'l5',e:'📚',name:'Curious Mind',c:s=>s.lr>=5},{id:'l25',e:'🎓',name:'Scholar',c:s=>s.lr>=25},{id:'w5',e:'💪',name:'Iron Starter',c:s=>s.wd>=5},{id:'w25',e:'🏋️',name:'Iron Master',c:s=>s.wd>=25},{id:'k2',e:'⚖️',name:'2 kg Down',c:s=>(SW-s.cw)>=2},{id:'k5',e:'🎯',name:'5 kg Down',c:s=>(SW-s.cw)>=5},{id:'k10',e:'🏆',name:'GOAL',c:s=>(SW-s.cw)>=10},{id:'r50',e:'🛡️',name:'Slayer',c:s=>s.tr>=50}];
+
+function ld(k,d){try{return JSON.parse(localStorage.getItem(k))||d;}catch{return d;}}
+function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch{}}
+function td(){return new Date().toISOString().split('T')[0];}
+function ft(){return new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});}
+let s=ld('lib_v6',{startDate:td(),journeyStatus:'active',why:'',weights:{},waist:{},logs:{},tobacco:{},workouts:{},lessonsRead:[],xp:0,level:1,totalResisted:0,achievements:[],currentSession:'am',totalLogs:0,streak:0,dailyChecks:{}});
+function ps(){sv('lib_v6',s);}
+
+function dn(){return Math.floor((new Date()-new Date(s.startDate))/86400000)+1;}
+function tt(d){if(d>=21)return 0;return Math.max(0,Math.round(ST*(1-d/TD)));}
+function ds(){return Math.max(0,Math.floor((SD-new Date())/86400000));}
+
+function addXP(amt,msg){s.xp+=amt;const need=s.level*100;if(s.xp>=need){s.xp-=need;s.level++;cf('🎉');tst(`LEVEL UP! Level ${s.level}`);}else if(msg)tst(msg);ps();rt();ca();}
+function rt(){document.getElementById('t-streak').textContent=s.streak||0;document.getElementById('t-day').textContent=dn();document.getElementById('t-days-sept').textContent=ds();document.getElementById('t-level').textContent=s.level;document.getElementById('t-xp').textContent=s.xp;document.getElementById('t-xp-need').textContent=s.level*100;document.getElementById('t-xp-fill').style.width=(s.xp/(s.level*100)*100)+'%';}
+function cs(){let n=0,d=new Date();for(;;){const dt=d.toISOString().split('T')[0];const t=s.tobacco[dt];const dN=Math.floor((d-new Date(s.startDate))/86400000)+1;const tg=tt(dN);if(t&&(t.used||0)<=tg){n++;d.setDate(d.getDate()-1);}else if(!t&&dt===td()){d.setDate(d.getDate()-1);}else break;}s.streak=n;return n;}
+
+const TABS=['today','tobacco','nutrition','workout','learn','progress'];
+function goTab(t){TABS.forEach(id=>{document.getElementById('page-'+id).classList.toggle('active',id===t);document.getElementById('nav-'+id).classList.toggle('active',id===t);});if(t==='today')rT();if(t==='tobacco')rTb();if(t==='nutrition')rN();if(t==='workout')rW();if(t==='learn')rL();if(t==='progress')rP();}
+
+function dR(id,v,m,sz,col){const el=document.getElementById(id);if(!el)return;const r=sz*.42,cx=sz/2,c=2*Math.PI*r,p=Math.min(1,v/m),o=v>m;const cl=o?'#ef4444':p>.85?'#fbbf24':col||'#22d3ee';const re=m-v,off=c*(1-p);el.innerHTML=`<circle cx="${cx}" cy="${cx}" r="${r}" fill="none" stroke="#1f0a2e" stroke-width="13"/><circle cx="${cx}" cy="${cx}" r="${r}" fill="none" stroke="${cl}" stroke-width="13" stroke-dasharray="${c.toFixed(2)}" stroke-dashoffset="${off.toFixed(2)}" stroke-linecap="round" transform="rotate(-90 ${cx} ${cx})"/><text x="${cx}" y="${cx-8}" text-anchor="middle" fill="#f8fafc" font-size="${(sz*.155).toFixed(0)}" font-weight="900">${v}</text><text x="${cx}" y="${cx+8}" text-anchor="middle" fill="#64748b" font-size="${(sz*.07).toFixed(0)}">kcal eaten</text><text x="${cx}" y="${cx+24}" text-anchor="middle" fill="${cl}" font-size="${(sz*.085).toFixed(0)}" font-weight="800">${o?'+'+Math.abs(re)+' over':re+' left'}</text>`;}
+
+function rT(){const t=td();const tb=s.tobacco[t]||{used:0,resisted:0};const dN=dn();const tg=tt(dN);document.getElementById('th-day').textContent=dN;document.getElementById('th-target').textContent=tg;document.getElementById('th-current').textContent=tb.used;document.getElementById('th-resist').textContent=s.totalResisted||0;document.getElementById('th-saved').textContent='₹'+((s.totalResisted||0)*50);document.getElementById('th-streak2').textContent=s.streak||0;rAR();rQ();}
+function rAR(){const t=td();const m=s.logs[t]||[];const c=m.reduce((a,x)=>a+x.cal,0);const tb=s.tobacco[t]||{used:0};const dN=dn();const tg=tt(dN);const w=s.workouts[t]||{am:[],pm:[]};const wd=(w.am||[]).length+(w.pm||[]).length;const tp=tg>0?Math.min(1,1-(tb.used/tg)):1;document.getElementById('act-rings').innerHTML=arH('🍽️',c/GC,'#22d3ee','Cal')+arH('💪',wd/4,'#a78bfa','Sets')+arH('🚭',tp,'#f97316','Limit');}
+function arH(em,p,col,l){p=Math.max(0,Math.min(1,p));const r=26,cx=32,c=2*Math.PI*r,o=c*(1-p);return `<div class="act-ring-block"><svg width="64" height="64" viewBox="0 0 64 64"><circle cx="${cx}" cy="${cx}" r="${r}" fill="none" stroke="#1f0a2e" stroke-width="6"/><circle cx="${cx}" cy="${cx}" r="${r}" fill="none" stroke="${col}" stroke-width="6" stroke-dasharray="${c.toFixed(2)}" stroke-dashoffset="${o.toFixed(2)}" stroke-linecap="round" transform="rotate(-90 ${cx} ${cx})"/><text x="${cx}" y="${cx+8}" text-anchor="middle" font-size="22">${em}</text></svg><div class="act-ring-label">${l}</div></div>`;}
+function rQ(){const t=td();const tb=s.tobacco[t]||{used:0,resisted:0};const m=s.logs[t]||[];const w=s.workouts[t]||{am:[],pm:[]};const dN=dn();const tg=tt(dN);const lt=(s.lessonsRead||[]).filter(l=>l.date===t).length;const qs=[{t:'500ml water on waking',xp:5,d:!!(s.dailyChecks?.[t]?.water)},{t:'AM gym done',xp:30,d:(w.am||[]).length>=4},{t:`Stay under ${tg} tobacco`,xp:25,d:tb.used<=tg},{t:'150g protein today',xp:15,d:m.reduce((a,x)=>a+x.p,0)>=150},{t:'PM training done',xp:25,d:(w.pm||[]).length>=2},{t:'Read 1 lesson',xp:15,d:lt>=1},{t:'Resist 2 cravings',xp:20,d:(tb.resisted||0)>=2},{t:'Phone away by 9:30 PM',xp:10,d:!!(s.dailyChecks?.[t]?.sleep)}];let dc=0;document.getElementById('quest-list').innerHTML=qs.map((q,i)=>{if(q.d)dc++;return `<div class="quest ${q.d?'done':''}" onclick="tQ(${i})"><div class="quest-check">${q.d?'✓':''}</div><div class="quest-body"><div class="quest-title">${q.t}</div></div><div class="quest-xp">+${q.xp} XP</div></div>`;}).join('');document.getElementById('quest-done').textContent=dc;document.getElementById('quest-total').textContent=qs.length;}
+function tQ(i){const t=td();s.dailyChecks=s.dailyChecks||{};s.dailyChecks[t]=s.dailyChecks[t]||{};if(i===0){s.dailyChecks[t].water=!s.dailyChecks[t].water;if(s.dailyChecks[t].water)addXP(5,'+5 XP');}else if(i===7){s.dailyChecks[t].sleep=!s.dailyChecks[t].sleep;if(s.dailyChecks[t].sleep)addXP(10,'+10 XP');}else{tst('Auto-tracked!');}ps();rQ();rAR();}
+
+function logWeight(){const v=parseFloat(document.getElementById('weight-in').value);if(!v)return;s.weights[td()]=v;document.getElementById('weight-in').value='';s.totalLogs=(s.totalLogs||0)+1;ps();addXP(10,'+10 XP');cf('⚖️');rT();ca();}
+function logWaist(){const v=parseFloat(document.getElementById('waist-in').value);if(!v)return;s.waist[td()]=v;document.getElementById('waist-in').value='';ps();addXP(10,'+10 XP');}
+
+function rTb(){const t=td();const dN=dn();const tb=s.tobacco[t]||{used:0,resisted:0};const tg=tt(dN);document.getElementById('tb-day').textContent=dN;document.getElementById('tb-pct').textContent=Math.min(100,Math.round(dN/21*100));cs();document.getElementById('tb-streak').textContent=s.streak||0;document.getElementById('tb-clean').textContent=Object.keys(s.tobacco).filter(d=>{const o=s.tobacco[d];const dN=Math.floor((new Date(d)-new Date(s.startDate))/86400000)+1;return o.used<=tt(dN);}).length;document.getElementById('tb-resisted').textContent=s.totalResisted||0;document.getElementById('tap-current').textContent=tb.used;document.getElementById('tap-target').textContent=tg;document.getElementById('tap-tom').textContent=tt(dN+1);const p=tg>0?Math.min(100,(tb.used/tg)*100):(tb.used>0?100:0);document.getElementById('tap-bar').style.width=p+'%';const st=document.getElementById('tap-status');if(tb.used<=tg){st.textContent='✓ Within limit';st.style.color='#22d3ee';}else{st.textContent='⚠ Over limit';st.style.color='#ef4444';}let sch='';for(let d=1;d<=21;d++){const past=d<dN,today=d===dN;const trg=tt(d);const dt=new Date(s.startDate);dt.setDate(dt.getDate()+d-1);const dStr=dt.toISOString().split('T')[0];const used=(s.tobacco[dStr]?.used)||0;const ok=used<=trg;const bg=today?'linear-gradient(135deg,#1a0728,#0d0419)':(past?(ok?'#0a1f1a':'#2a0a0a'):'#0a0118');const bd=today?'#a78bfa':(past?(ok?'#0e7490':'#7f1d1d'):'#1f0a2e');const ic=today?'👉':(past?(ok?'✓':'✗'):'');sch+=`<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 11px;border-radius:10px;background:${bg};border:1px solid ${bd};margin-bottom:4px;"><div style="display:flex;gap:8px;align-items:center;"><span style="font-size:13px;color:${today?'#a78bfa':'#94a3b8'};font-weight:${today?800:600};">Day ${d}</span>${today?'<span style="font-size:9px;background:#a78bfa;color:#0a0118;padding:2px 5px;border-radius:6px;font-weight:800;">TODAY</span>':''}</div><div style="display:flex;gap:8px;align-items:center;">${past?`<span style="font-size:11px;color:#64748b;">${used}/${trg}</span>`:''}<span style="font-size:13px;font-weight:800;color:${trg===0?'#22d3ee':'#fbbf24'};">${trg===0?'ZERO':trg}</span><span style="font-size:14px;">${ic}</span></div></div>`;}document.getElementById('taper-schedule').innerHTML=sch;const h=dN*24;let hl='';if(h<24)hl='💚 Heart rate normalising.';else if(h<72)hl='💚 CO cleared. Taste returning.';else if(h<168)hl='💚 Bronchial tubes relaxing.';else if(h<336)hl='💚 Lung function +30%.';else if(h<720)hl='💚 Circulation improving.';else hl='💚 Lungs healing daily.';document.getElementById('healing-msg').textContent=hl;document.getElementById('why-text').value=s.why||'';}
+function saveWhy(){s.why=document.getElementById('why-text').value;ps();}
+function addTally(t){const d=td();s.tobacco[d]=s.tobacco[d]||{used:0,resisted:0};if(t==='used'){s.tobacco[d].used++;tst('Logged. New chance tomorrow.');}else{s.tobacco[d].resisted++;s.totalResisted=(s.totalResisted||0)+1;addXP(10,'+10 XP — RESISTED!');cf('💪');}s.totalLogs=(s.totalLogs||0)+1;ps();rt();if(document.getElementById('page-tobacco').classList.contains('active'))rTb();if(document.getElementById('page-today').classList.contains('active'))rT();ca();}
+
+let ct=90,ci=null;
+function openCraveModal(){document.getElementById('crave-modal').classList.add('show');ct=90;uct();if(ci)clearInterval(ci);ci=setInterval(()=>{ct--;if(ct<=0){clearInterval(ci);tst('🎉 You rode the wave!');craveResolved();}else uct();},1000);getNewTip();}
+function uct(){const m=Math.floor(ct/60),s=ct%60;document.getElementById('crave-timer').textContent=m+':'+(s<10?'0':'')+s;}
+function getNewTip(){const t=TIPS[Math.floor(Math.random()*TIPS.length)].replace('Day __','Day '+dn());document.getElementById('crave-tip').textContent=t;}
+function craveResolved(){clearInterval(ci);document.getElementById('crave-modal').classList.remove('show');addTally('resist');addXP(5,'+5 XP — survived!');}
+function closeCraveModal(){clearInterval(ci);document.getElementById('crave-modal').classList.remove('show');}
+function goLearnFromCrave(){closeCraveModal();goTab('learn');}
+
+function rN(){const dt=document.getElementById('cal-date').value||td();document.getElementById('cal-date').value=dt;const m=s.logs[dt]||[];const tot=m.reduce((a,x)=>({cal:a.cal+x.cal,p:a.p+x.p,cb:a.cb+x.cb,f:a.f+x.f}),{cal:0,p:0,cb:0,f:0});const re=GC-tot.cal;dR('cal-ring',tot.cal,GC,180,'#22d3ee');document.getElementById('cal-pct').textContent=Math.round(Math.min(1,tot.cal/GC)*100);document.getElementById('m-p').textContent=tot.p+'g';document.getElementById('m-c').textContent=tot.cb+'g';document.getElementById('m-f').textContent=tot.f+'g';document.getElementById('cal-eaten').textContent=tot.cal;const b=document.getElementById('cal-banner'),bm=document.getElementById('cal-banner-main');if(re<0){b.style.background='linear-gradient(135deg,#3a0f1f,#1a0a0e)';b.style.borderColor='#7f1d1d';bm.style.color='#ef4444';bm.textContent=`⚠️ ${Math.abs(re)} kcal OVER`;}else{b.style.background='linear-gradient(135deg,#064e3b,#022c22)';b.style.borderColor='#22d3ee44';bm.style.color='#22d3ee';bm.textContent=`✅ ${re} kcal remaining`;}const lc=document.getElementById('food-log-card');if(m.length>0){lc.style.display='block';document.getElementById('log-total-top').textContent=tot.cal+' kcal';document.getElementById('food-log').innerHTML=m.map((x,i)=>`<div style="display:flex;align-items:center;padding:8px 0;border-bottom:1px solid #1f0a2e;"><div style="flex:1;"><div style="font-size:13px;color:#cbd5e1;font-weight:600;">${x.n} ×${x.qty}</div><div style="font-size:10px;color:#475569;">${x.time} · P:${x.p}g C:${x.cb}g F:${x.f}g</div></div><span style="font-size:13px;font-weight:800;color:#22d3ee;margin-right:8px;">${x.cal}</span><button onclick="rmF(${i})" style="background:none;border:none;color:#ef4444;cursor:pointer;font-size:20px;">×</button></div>`).join('');}else lc.style.display='none';}
+function searchFood(){const q=(document.getElementById('food-search').value||'').toLowerCase();const qty=parseFloat(document.getElementById('food-qty').value)||1;const r=q.length<2?[]:FOODS.filter(f=>f.n.toLowerCase().includes(q)).slice(0,8);document.getElementById('search-results').innerHTML=r.map(f=>`<div onclick="aF('${f.n.replace(/'/g,"\\'")}',${f.c},${f.p},${f.cb},${f.f})" style="display:flex;justify-content:space-between;align-items:center;background:#0a0118;border:1px solid #261240;border-radius:10px;padding:10px 12px;margin-top:6px;cursor:pointer;"><div><div style="font-size:13px;font-weight:600;color:#f8fafc;">${f.n}</div><div style="font-size:10px;color:#475569;">P:${f.p}g · C:${f.cb}g · F:${f.f}g</div></div><div style="text-align:right;min-width:55px;"><div style="font-size:17px;font-weight:800;color:#22d3ee;">${Math.round(f.c*qty)}</div><div style="font-size:9px;color:#475569;">kcal ×${qty}</div></div></div>`).join('');}
+function aF(n,c,p,cb,f){const dt=document.getElementById('cal-date').value||td();const qty=parseFloat(document.getElementById('food-qty').value)||1;const e={n,cal:Math.round(c*qty),p:Math.round(p*qty),cb:Math.round(cb*qty),f:Math.round(f*qty),qty,time:ft()};if(!s.logs[dt])s.logs[dt]=[];s.logs[dt].push(e);s.totalLogs=(s.totalLogs||0)+1;ps();document.getElementById('food-search').value='';document.getElementById('food-qty').value='1';document.getElementById('search-results').innerHTML='';addXP(2);rN();}
+function rmF(i){const dt=document.getElementById('cal-date').value||td();if(s.logs[dt])s.logs[dt].splice(i,1);ps();rN();}
+
+function setSession(x){s.currentSession=x;document.getElementById('sess-am').style.background=x==='am'?'linear-gradient(135deg,#a78bfa,#7c3aed)':'#1f0a2e';document.getElementById('sess-am').style.color=x==='am'?'#fff':'#94a3b8';document.getElementById('sess-am').style.boxShadow=x==='am'?'0 4px 14px rgba(167,139,250,0.3)':'none';document.getElementById('sess-pm').style.background=x==='pm'?'linear-gradient(135deg,#a78bfa,#7c3aed)':'#1f0a2e';document.getElementById('sess-pm').style.color=x==='pm'?'#fff':'#94a3b8';document.getElementById('sess-pm').style.boxShadow=x==='pm'?'0 4px 14px rgba(167,139,250,0.3)':'none';ps();rW();}
+function rW(){const dn2=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date().getDay()];const w=WK[dn2];document.getElementById('day-name').textContent=['SUN','MON','TUE','WED','THU','FRI','SAT'][new Date().getDay()]+'DAY';document.getElementById('split-name').textContent=w.name;const sess=s.currentSession||'am';const ex=w[sess];const t=td();const d=s.workouts[t]||{am:[],pm:[]};document.getElementById('workout-list').innerHTML=ex.map((e,i)=>{const sets=Array.from({length:e.sets},(_,si)=>{const id=(d[sess]||[]).some(x=>x.exIdx===i&&x.setIdx===si);return `<div class="set-pill ${id?'done':''}" onclick="tS(${i},${si})">Set ${si+1}: ${e.reps}</div>`;}).join('');return `<div class="workout-card"><div class="workout-name">${e.n}</div><div class="workout-meta">${e.meta}</div><div class="set-row">${sets}</div></div>`;}).join('');const li=(dn()-1)%BX.length;document.getElementById('bx-title').textContent=BX[li].t;document.getElementById('bx-desc').textContent=BX[li].d;}
+function tS(ei,si){const t=td();const ss=s.currentSession||'am';s.workouts[t]=s.workouts[t]||{am:[],pm:[]};s.workouts[t][ss]=s.workouts[t][ss]||[];const i=s.workouts[t][ss].findIndex(x=>x.exIdx===ei&&x.setIdx===si);if(i>=0){s.workouts[t][ss].splice(i,1);}else{s.workouts[t][ss].push({exIdx:ei,setIdx:si,time:ft()});addXP(5);}s.totalLogs=(s.totalLogs||0)+1;ps();rW();}
+
+let bx={r:1,p:'ready',tl:180,i:null};
+function openBoxingTimer(){document.getElementById('boxing-modal').classList.add('show');boxingReset();}
+function closeBoxingModal(){if(bx.i)clearInterval(bx.i);document.getElementById('boxing-modal').classList.remove('show');}
+function boxingReset(){if(bx.i)clearInterval(bx.i);bx={r:1,p:'ready',tl:180,i:null};bxr();document.getElementById('bx-start').textContent='▶ Start';}
+function boxingStart(){if(bx.i){clearInterval(bx.i);bx.i=null;document.getElementById('bx-start').textContent='▶ Resume';return;}if(bx.p==='ready'){bx.p='round';bx.tl=180;}document.getElementById('bx-start').textContent='⏸ Pause';bx.i=setInterval(()=>{bx.tl--;if(bx.tl<=0){if(bx.p==='round'){bx.p='rest';bx.tl=60;tst('💧 REST 1 min');}else if(bx.p==='rest'){if(bx.r>=3){clearInterval(bx.i);bx.i=null;cf('🥊');tst('Done! +50 XP');addXP(50);bx.p='done';}else{bx.r++;bx.p='round';bx.tl=180;tst('🥊 Round '+bx.r);}}}bxr();},1000);}
+function bxr(){const m=Math.floor(bx.tl/60),sc=bx.tl%60;document.getElementById('bx-timer').textContent=m+':'+(sc<10?'0':'')+sc;document.getElementById('bx-phase').textContent=bx.p.toUpperCase();document.getElementById('bx-round').textContent=bx.r;}
+
+let cF='All';
+function rL(){document.getElementById('learn-read').textContent=(s.lessonsRead||[]).length;document.getElementById('learn-xp').textContent=(s.lessonsRead||[]).length*25;filterLessons(cF,document.getElementById('lf-all'));}
+function filterLessons(f,btn){cF=f;document.querySelectorAll('#page-learn .set-pill').forEach(b=>{b.style.background='#0a0118';b.style.color='#94a3b8';b.style.borderColor='#261240';b.style.fontWeight='400';});if(btn){btn.style.background='#a78bfa22';btn.style.color='#a78bfa';btn.style.borderColor='#a78bfa';btn.style.fontWeight='800';}const sh=f==='All'?LS:LS.filter(l=>l.tag===f);const tc={Aesthetic:'tag-aesthetic',AI:'tag-ai',People:'tag-people',Boxing:'tag-boxing',Claude:'tag-claude',YouTube:'tag-youtube'};const tl={Aesthetic:'💪 AESTHETIC',AI:'🤖 AI',People:'👥 PEOPLE',Boxing:'🥊 BOXING',Claude:'⚡ CLAUDE',YouTube:'📹 YT'};document.getElementById('lesson-list').innerHTML=sh.map(l=>{const ri=LS.indexOf(l);const ir=(s.lessonsRead||[]).some(r=>r.idx===ri);return `<div class="lesson ${ir?'read':''}" onclick="oL(${ri})"><span class="lesson-tag ${tc[l.tag]}">${tl[l.tag]}</span><div class="lesson-title">${l.t}</div><div class="lesson-meta"><span>📖 ~90 sec</span>${ir?'<span style="color:#22d3ee;">✓ Read</span>':'<span style="color:#fbbf24;">+25 XP</span>'}</div></div>`;}).join('');}
+let cli=-1;
+function oL(i){cli=i;const l=LS[i];const tc={Aesthetic:'tag-aesthetic',AI:'tag-ai',People:'tag-people',Boxing:'tag-boxing',Claude:'tag-claude',YouTube:'tag-youtube'};const tl={Aesthetic:'💪 AESTHETIC',AI:'🤖 AI',People:'👥 PEOPLE',Boxing:'🥊 BOXING',Claude:'⚡ CLAUDE',YouTube:'📹 YT'};document.getElementById('lm-tag').className='lesson-tag '+tc[l.tag];document.getElementById('lm-tag').textContent=tl[l.tag];document.getElementById('lm-title').textContent=l.t;document.getElementById('lm-body').textContent=l.body;document.getElementById('lm-action-text').textContent=l.action;document.getElementById('lesson-modal').classList.add('show');}
+function closeLessonModal(){document.getElementById('lesson-modal').classList.remove('show');}
+function markLessonRead(){if(cli<0)return;const ex=(s.lessonsRead||[]).some(r=>r.idx===cli);if(!ex){s.lessonsRead=s.lessonsRead||[];s.lessonsRead.push({idx:cli,date:td()});ps();addXP(25,'+25 XP!');cf('📚');}else tst('Already read!');closeLessonModal();rL();}
+
+function rP(){document.getElementById('p-days-sept').textContent=ds();const td2=Math.floor((SD-new Date(s.startDate))/86400000);const el=td2-ds();document.getElementById('p-sept-bar').style.width=Math.min(100,(el/td2)*100)+'%';const cw=parseFloat(Object.values(s.weights).slice(-1)[0])||SW;document.getElementById('p-current-w').textContent=cw;const aw=Object.keys(s.workouts).filter(d=>{const w=s.workouts[d];return ((w.am||[]).length+(w.pm||[]).length)>=4;}).length;document.getElementById('ps-workouts').textContent=aw;document.getElementById('ps-lessons').textContent=(s.lessonsRead||[]).length;document.getElementById('ps-clean').textContent=Object.keys(s.tobacco).filter(d=>{const o=s.tobacco[d];const dN=Math.floor((new Date(d)-new Date(s.startDate))/86400000)+1;return o.used<=tt(dN);}).length;document.getElementById('ps-streak').textContent=s.streak||0;const st={tl:s.totalLogs||0,st:s.streak||0,lr:(s.lessonsRead||[]).length,wd:aw,cw,tr:s.totalResisted||0};document.getElementById('badge-grid').innerHTML=ACH.map(a=>{const u=a.c(st);return `<div class="badge ${u?'unlocked':'locked'}" title="${a.name}">${a.e}</div>`;}).join('');const we=Object.entries(s.weights).slice(-14);if(we.length>1){document.getElementById('weight-chart').innerHTML=we.map(([d,w])=>{const h=Math.max(8,Math.round(((parseFloat(w)-GW)/(SW-GW))*80)+10);return `<div class="bar-wrap"><div style="font-size:8px;color:#94a3b8;">${w}</div><div class="bar" style="height:${h}%;background:linear-gradient(180deg,#a78bfa,#7c3aed);"></div><div style="font-size:7px;color:#475569;">${d.slice(5)}</div></div>`;}).join('');}document.getElementById('habit-grid').innerHTML=Array.from({length:35},(_,i)=>{const d=new Date();d.setDate(d.getDate()-34+i);const dst=d.toISOString().split('T')[0];const wd=s.workouts[dst];const hw=wd&&((wd.am||[]).length+(wd.pm||[]).length)>=3;const tb=s.tobacco[dst];const dN=Math.floor((d-new Date(s.startDate))/86400000)+1;const to=tb&&tb.used<=tt(dN);const m=s.logs[dst];const hm=m&&m.length>0;const sc=[hw,to,hm].filter(Boolean).length;const bg=['#0a0118','#1f0a2e','#a78bfa66','#22d3ee'][sc];return `<div class="habit-cell" style="background:${bg};" title="${dst}"></div>`;}).join('');const ad=Object.keys(s.logs).sort();const wk={};ad.forEach(d=>{const wn='W'+Math.ceil((new Date(d)-new Date(new Date(d).getFullYear(),0,1))/604800000);if(!wk[wn])wk[wn]={cal:0,days:0};wk[wn].cal+=(s.logs[d]||[]).reduce((a,m)=>a+m.cal,0);wk[wn].days++;});const wks=Object.keys(wk).slice(-6);if(wks.length>0){const mx=Math.max(...wks.map(w=>Math.round(wk[w].cal/(wk[w].days||1))),GC);document.getElementById('cal-week-bars').innerHTML=wks.map(w=>{const av=Math.round(wk[w].cal/(wk[w].days||1));const h=Math.max(8,Math.round(av/mx*95));const ov=av>GC;return `<div class="bar-wrap"><div style="font-size:8px;color:${ov?'#ef4444':'#22d3ee'};font-weight:700;">${av}</div><div class="bar" style="height:${h}%;background:${ov?'#ef4444':'#22d3ee'};"></div><div style="font-size:8px;color:#475569;">${w}</div></div>`;}).join('');}document.getElementById('roadmap-list').innerHTML=[{m:'Phase 1: Days 1-21',f:'21-day taper · Build habits',t:'Quit',col:'#ef4444'},{m:'Phase 2: Month 1-2',f:'Cut 4kg · Master gym',t:'81 kg',col:'#f97316'},{m:'Phase 3: Month 3-4',f:'Recomp · Boxing combo',t:'78 kg',col:'#fbbf24'},{m:'Phase 4: Month 5-6',f:'YouTube · AI income',t:'76 kg',col:'#a78bfa'},{m:'September',f:'GOAL · Aesthetic body',t:'75 kg 🏆',col:'#22d3ee'}].map((r,i)=>`<div style="display:flex;gap:10px;padding:10px 0;border-bottom:${i<4?'1px solid #1f0a2e':'none'};"><div style="width:30px;height:30px;border-radius:50%;background:${r.col}33;border:2px solid ${r.col};display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:${r.col};flex-shrink:0;">${i+1}</div><div style="flex:1;"><div style="display:flex;justify-content:space-between;align-items:center;"><div style="font-size:12px;font-weight:800;color:#f8fafc;">${r.m}</div><div style="font-size:11px;font-weight:800;color:${r.col};">${r.t}</div></div><div style="font-size:11px;color:#64748b;margin-top:3px;">${r.f}</div></div></div>`).join('');}
+
+function ca(){const cw=parseFloat(Object.values(s.weights).slice(-1)[0])||SW;const aw=Object.keys(s.workouts).filter(d=>{const w=s.workouts[d];return ((w.am||[]).length+(w.pm||[]).length)>=4;}).length;const st={tl:s.totalLogs||0,st:s.streak||0,lr:(s.lessonsRead||[]).length,wd:aw,cw,tr:s.totalResisted||0};ACH.forEach(a=>{if(a.c(st)&&!(s.achievements||[]).includes(a.id)){s.achievements=s.achievements||[];s.achievements.push(a.id);ps();cf(a.e);tst(`🏆 ${a.name}!`);}});}
+function cf(em){const e=document.createElement('div');e.className='confetti';e.textContent=em;e.style.transform='translate(-50%,-50%)';document.body.appendChild(e);setTimeout(()=>e.remove(),1500);}
+function tst(m){const o=document.querySelector('.toast');if(o)o.remove();const e=document.createElement('div');e.className='toast';e.textContent=m;document.body.appendChild(e);setTimeout(()=>e.remove(),2500);}
+
+function gjs(){return s.journeyStatus||'active';}
+function openSettings(){rsu();document.getElementById('settings-modal').classList.add('show');}
+function closeSettings(){document.getElementById('settings-modal').classList.remove('show');}
+function rsu(){const st=gjs();const bs=document.getElementById('btn-start');const bp=document.getElementById('btn-pause');const br=document.getElementById('btn-resume');bs.style.display='none';bp.style.display='none';br.style.display='none';const ic=document.getElementById('js-icon'),sx=document.getElementById('js-status'),mt=document.getElementById('js-meta');if(st==='unstarted'){ic.textContent='⏸️';sx.textContent='Not Started';sx.style.color='#94a3b8';mt.textContent='Tap START to begin';bs.style.display='block';}else if(st==='paused'){ic.textContent='⏸️';sx.textContent='Paused';sx.style.color='#fbbf24';mt.textContent=`Day ${dn()} of 21`;br.style.display='block';}else{ic.textContent='🟢';sx.textContent='Active';sx.style.color='#22d3ee';const sd=new Date(s.startDate).toLocaleDateString('en-IN',{day:'numeric',month:'short'});mt.textContent=`Started ${sd} · Day ${dn()} of 21`;bp.style.display='block';}}
+function journeyStart(){s.startDate=td();s.journeyStatus='active';s.pausedAt=null;ps();closeSettings();cf('🚀');tst('Journey started!');rt();rT();uts();}
+function journeyPause(){s.journeyStatus='paused';s.pausedAt=Date.now();ps();rsu();tst('Paused.');uts();}
+function journeyResume(){if(s.pausedAt){const pms=Date.now()-s.pausedAt;const st=new Date(s.startDate);st.setTime(st.getTime()+pms);s.startDate=st.toISOString().split('T')[0];}s.journeyStatus='active';s.pausedAt=null;ps();rsu();cf('▶️');tst('Resumed!');rt();rT();uts();}
+function confirmReset(){document.getElementById('reset-modal').classList.add('show');}
+function journeyReset(){localStorage.removeItem('lib_v6');s={startDate:td(),journeyStatus:'active',pausedAt:null,why:'',weights:{},waist:{},logs:{},tobacco:{},workouts:{},lessonsRead:[],xp:0,level:1,totalResisted:0,achievements:[],currentSession:'am',totalLogs:0,streak:0,dailyChecks:{}};ps();document.getElementById('reset-modal').classList.remove('show');closeSettings();cf('🔄');tst('Fresh start!');rt();rT();uts();}
+function uts(){const st=gjs();const e=document.getElementById('t-status');if(st==='paused'){e.textContent='Paused';e.style.color='#fbbf24';}else if(st==='unstarted'){e.textContent='Not started';e.style.color='#94a3b8';}else{e.textContent='Active';e.style.color='#22d3ee';}}
+
+if(!s.journeyStatus)s.journeyStatus='active';
+if(!s.startDate)s.startDate=td();
+document.getElementById('cal-date').value=td();
+cs();rt();rT();uts();setSession(s.currentSession||'am');
+setInterval(()=>{document.getElementById('t-days-sept').textContent=ds();},60000);
+</script>
+</body>
+</html>
